@@ -8,5 +8,6 @@ dependencies = [
     "google-api-python-client>=2.196.0",
     "google-auth-httplib2>=0.4.0",
     "google-auth-oauthlib>=1.4.0",
+    "pydantic>=2.13.4",
     "typer>=0.25.1",
 ]
