@@ -3,25 +3,30 @@ from googleapiclient.errors import HttpError
 from features.calendar.events import CalendarActions
 from util.authorize import authorize
 from features.calendar.util import easy_time
+import typer
 
+app = typer.Typer()
 
+try:
+  creds = authorize()
+  service = build("calendar", "v3", credentials=creds)
+  actions = CalendarActions(service)
 
-def main():
-  
-  time = easy_time(start="2026-06-08 1pm", end="2026-06-08 2pm")
+  @app.command()
+  def events():
+    events = actions.get_events()
+    for event in events:
+      typer.echo(f"Event: {event['title']} - {event['start']} - {event['end']}")
 
-  try:
-    creds = authorize()
-    service = build("calendar", "v3", credentials=creds)
+  @app.command()
+  def add(name: str, start: str, end: str):
+    time = easy_time(start=start, end=end)
+    actions.create_event(name, time)
+    typer.echo(f"Event {name} created successfully")
 
-    actions = CalendarActions(service)
-    # Call the Calendar API
-    events_result =  actions.create_event("Test Event", time)
-
-    print(events_result)
-  except HttpError as error:
-    print(f"An error occurred: {error}")
+except HttpError as error:
+  typer.echo(f"An error occurred: {error}")
 
 
 if __name__ == "__main__":
-  main()
+  app()
