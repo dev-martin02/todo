@@ -56,8 +56,6 @@ def extract_event_info(sentence: str) -> list[Event_body]:
           },
       }
   }
-
-
   system_prompt = f"""
   You are a helpful assistant that extracts events from the sentence and returns a JSON object with a single key "events", whose value is an array of event objects. If there is no event, return {{"events": []}}.
 

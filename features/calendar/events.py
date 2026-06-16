@@ -35,7 +35,6 @@ class CalendarActions:
             body=body.model_dump(exclude_none=True)
         ).execute()
 
-
     # Delete an event from the calendar 
     def delete_event():
         pass
