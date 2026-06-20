@@ -1,0 +1,6 @@
+[] Make AI identify if it's a task or an event
+[] Create a database for goals
+    - It should store the deadline, and description of the goal so AI can understand the intention behind it 
+[] Exctrat the task from google task (Currently only getting the google calendar)
+
+[] fix layout of the app

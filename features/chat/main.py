@@ -1,14 +1,17 @@
 from rich.columns import Columns
 from rich.panel import Panel
 from rich.console import Console
-from main import create_table
-
+from features.chat.util import create_table
+from features.calendar.events import CalendarActions
 console = Console()
 
-def welcome_msg():
+def welcome_msg(actions: CalendarActions):
   console.print("\n[bold]Welcome back, [green]Martin[/]![/]\n[dim]Let's get things done.[/]\n")
-
-  events = ["🟢 Team Standup", "[dim]Today 10:00 AM[/]", "🟡 Project Review", "[dim]Today 2:00 PM[/]", "🟣 Dentist Appointment", "[dim]Tomorrow 9:30 AM[/]"]
+  events_list = actions.get_events()
+  if len(events_list) == 0:
+    events = ["It seems like you have no events scheduled for the next few days 😊"]
+  else:
+    events = [event['summary'] + " - " + event['start'] + " - " + event['end'] for event in events_list]
   events_table = create_table(events)
   
   tasks = ["☐ Finish README", "[red]High[/]", "☐ Prepare slides", "[yellow]Medium[/]", "☐ Reply to emails", "[blue]Low[/]"]
