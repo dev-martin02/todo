@@ -1,16 +1,6 @@
-from googleapiclient.discovery import build
 from googleapiclient.errors import HttpError
-from pydantic import BaseModel
+from features.tasks.types import Task
 
-
-
-class Task(BaseModel):
-    title: str
-    id: str
-    status: str
-    due: str | None = None
-    notes: str | None = None
-    updated: str | None = None
 tasks_keys = Task.model_fields.keys()
 
 class TasksActions:
@@ -28,8 +18,10 @@ class TasksActions:
         except HttpError as err:
             return err
 
-    def create_task(self, name: str):
-        return self.task.insert(taskListId="primary", body=name).execute()
+    def create_task(self, task: str):
+        try:            return self.task.tasks().insert( tasklist=self.list_id,body={"title": task}).execute()
+        except HttpError as err:
+            return err
     def delete_task(self, id: str):
         return self.task.delete(taskListId="primary", taskId=id).execute()
     def update_task(self, id: str, name: str):

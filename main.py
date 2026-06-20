@@ -7,7 +7,7 @@ import typer
 from typing import List
 from features.chat.main import welcome_msg  
 from features.tasks.tasks import TasksActions
-
+from features.tasks.types import Task
 app = typer.Typer()
 try:
   creds = authorize()
@@ -57,8 +57,7 @@ def add(words: List[str]):
 
   elif action == 'task':
     sentence = " ".join(words)
-
-    tasks = tasks_actions.get_tasks()
+    tasks = tasks_actions.create_task(sentence)
     print(tasks)
       # typer.echo(f"Task {sentence} created successfully")
   else:
