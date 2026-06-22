@@ -11,7 +11,7 @@ class AI:
 
     def generate_response(self, prompt: str, schema: dict = None):
         if schema:
-            response = self.client.chat.completions.create(
+            response = self.client.chat.completions.parse(
                 model=self.model,
                 messages=[
                     {"role": "system", "content": self.system_prompt},

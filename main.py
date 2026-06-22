@@ -1,13 +1,14 @@
 from googleapiclient.discovery import build
 from googleapiclient.errors import HttpError
 from features.calendar.events import CalendarActions
+from features.tasks.util import extract_task_info
 from util.authorize import authorize
 from features.calendar.util import easy_time, extract_event_info
 import typer
 from typing import List
 from features.chat.main import welcome_msg  
 from features.tasks.tasks import TasksActions
-from features.tasks.types import Task
+
 app = typer.Typer()
 try:
   creds = authorize()
@@ -31,10 +32,25 @@ def chat_interface(ctx: typer.Context):
         break
 
 @app.command()
-def events():
-  events = calendar_actions.get_events()
-  for event in events:
-    typer.echo(f"Event: {event['title']} - {event['start']} - {event['end']}")
+def show(words: List[str]):
+  if words[0].lower() == "c":
+    action = 'calendar'
+  elif words[0].lower() == "t":
+    action = 'task'
+  else:
+    action = ''
+
+  if action == 'calendar':
+    events = calendar_actions.get_events()
+    for event in events:
+      typer.echo(f"Event: {event['title']} - {event['start']} - {event['end']}")
+
+  elif action == 'task':
+    tasks = tasks_actions.get_tasks()
+    for task in tasks:
+      typer.echo(f"Task: {task.title} - {task.due} - {task.notes}")
+  else:
+    typer.echo("Invalid action")
 
 @app.command()
 def add(words: List[str]):
@@ -57,9 +73,12 @@ def add(words: List[str]):
 
   elif action == 'task':
     sentence = " ".join(words)
-    tasks = tasks_actions.create_task(sentence)
-    print(tasks)
-      # typer.echo(f"Task {sentence} created successfully")
+    tasks = extract_task_info(sentence)   
+
+    for task in tasks['tasks']:
+      print(task)
+      tasks_actions.create_task(task = task)
+      typer.echo(f"Task {task['title']} created successfully")
   else:
     typer.echo("Invalid action")
 
