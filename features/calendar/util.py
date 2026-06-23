@@ -1,7 +1,8 @@
 from datetime import datetime
-from features.calendar.types import Time, Event_body
+from features.calendar.types import Time, Event_body, Event
 from dataclasses import dataclass
 import json
+from pydantic import BaseModel
 from util.ai import AI
 
 @dataclass
@@ -23,39 +24,12 @@ class normalize_time(easy_time):
     self.end = to_rfc_time(end)
     self.all_day = all_day
 
+class Event_schema(BaseModel):
+    events: list[Event]
+
 # Extract the name, start, end and description from the sentence using AI
 def extract_event_info(sentence: str) -> list[Event_body]:
 
-  event_schema = {
-      "type": "json_schema",
-      "json_schema": {
-          "name": "events",
-          "schema": {
-              "type": "object",
-              "properties": {
-                  "events": {
-                      "type": "array",
-                      "items": {
-                          "type": "object",
-                          "properties": {
-                              "summary": {"type": "string"},
-                              "start": {"type": "string"},
-                              "end": {"type": "string"},
-                              "description": {
-                                  "type": ["string", "null"]
-                              },
-                              "location": {
-                                  "type": ["string", "null"]
-                              },
-                          },
-                          "required": ["summary", "start", "end", "description", "location"]
-                      },
-                  }
-              },
-              "required": ["events"]
-          },
-      }
-  }
   system_prompt = f"""
   You are a helpful assistant that extracts events from the sentence and returns a JSON object with a single key "events", whose value is an array of event objects. If there is no event, return {{"events": []}}.
 
@@ -75,6 +49,6 @@ def extract_event_info(sentence: str) -> list[Event_body]:
   """
 
   ai = AI(system_prompt=system_prompt)
-  response = ai.generate_response(sentence, event_schema)
+  response = ai.generate_response(sentence, Event_schema)
   return json.loads(response)
 

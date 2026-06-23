@@ -20,25 +20,27 @@ try:
 except HttpError as error:
   typer.echo(f"An error occurred: {error}")
 
+def determine_action(words: List[str]):
+  if words[0].lower() == "c":
+    return 'calendar'
+  elif words[0].lower() == "t":
+    return 'task'
+  else:
+    return ''
 
 # Create a chat interface for the calendar
 @app.callback(invoke_without_command=True)
 def chat_interface(ctx: typer.Context):
   if ctx.invoked_subcommand is None:
     while True:
-      welcome_msg(calendar_actions)
+      welcome_msg(calendar_actions, tasks_actions)
       user_input = typer.prompt("What would you like to do?")
       if user_input == "exit":
         break
 
 @app.command()
 def show(words: List[str]):
-  if words[0].lower() == "c":
-    action = 'calendar'
-  elif words[0].lower() == "t":
-    action = 'task'
-  else:
-    action = ''
+  action = determine_action(words)
 
   if action == 'calendar':
     events = calendar_actions.get_events()
@@ -54,13 +56,7 @@ def show(words: List[str]):
 
 @app.command()
 def add(words: List[str]):
-  
-  if words[0].lower() == "c":
-    action = 'calendar'
-  elif words[0].lower() == "t":
-    action = 'task'
-  else:
-    action = ''
+  action = determine_action(words)
 
   if action == 'calendar':
     sentence = " ".join(words)

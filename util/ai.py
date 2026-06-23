@@ -4,7 +4,7 @@ local_client = OpenAI(base_url="http://localhost:1234/v1", api_key="lm-studio"
 )
 
 class AI:
-    def __init__(self, model: str = "llama-3.2-3b-instruct", system_prompt: str = "You are a helpful assistant"):
+    def __init__(self, model: str = "deepseek/deepseek-r1-0528-qwen3-8b", system_prompt: str = "You are a helpful assistant"):
         self.client = local_client
         self.model = model
         self.system_prompt = system_prompt

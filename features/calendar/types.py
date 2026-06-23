@@ -11,4 +11,10 @@ class Event_body(BaseModel):
     end: Time
     location: str | None = None
     description: str | None = None
-   
+
+class Event(BaseModel):
+    summary: str
+    start: str
+    end: str
+    description: str | None = None
+    location: str | None = None
